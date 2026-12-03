@@ -18,4 +18,5 @@ worker-configuration.d.ts
 .DS_Store
 *.pem
 *.log
+*.tsbuildinfo
 .cursor/

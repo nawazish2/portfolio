@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Besley', Georgia, 'Times New Roman', serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --bg: #ffffff;
+    --ink: #191817;
+    --muted: #5c5852;
+    --subtle: #8a847a;
+    --hairline: #efece6;
+    --sandstone: #c64b28;
+    --rust: #9a381d;
+    --ochre: #e29b1e;
+    --neem: #3f6e52;
+  }
+
+  [data-theme='dusk'] {
+    --bg: #151412;
+    --ink: #f1ece3;
+    --muted: #b8b1a6;
+    --subtle: #857e74;
+    --hairline: #2a2723;
+    --sandstone: #e26d47;
+    --rust: #d86540;
+    --ochre: #f2b441;
+    --neem: #5c9b74;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    transition: background-color 480ms ease, color 480ms ease;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+}
+
+.ink-press {
+  filter: url(#ink-press);
+}
+
+/* Entrance choreography */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: fade-up 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reveal-1 { animation-delay: 40ms; }
+.reveal-2 { animation-delay: 120ms; }
+.reveal-3 { animation-delay: 200ms; }
+.reveal-4 { animation-delay: 280ms; }
+.reveal-5 { animation-delay: 220ms; }
+
+@keyframes draw-swoosh {
+  from {
+    stroke-dashoffset: 260;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-swoosh {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: draw-swoosh 680ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+}
+
+/* Subtle red-pencil link hover motion */
+.pencil-link {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pencil-link svg path {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), stroke-width 180ms ease;
+  transform-origin: center;
+}
+
+.pencil-link:hover svg path {
+  transform: scaleY(1.25) translateY(-0.5px);
+  stroke-width: 1.9;
+}
+
+.circled-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.circled-link svg {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.circled-link:hover svg {
+  transform: rotate(-2.5deg) scale(1.04);
+}
+
+@keyframes flame-flicker {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleY(1.12) scaleX(0.92);
+    opacity: 1;
+  }
+}
+
+.animate-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flame-flicker 1.9s ease-in-out infinite;
+}
+
+@keyframes spark-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.animate-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-pop 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) rotate(-2.5deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0px) rotate(-1.5deg) scale(1);
+  }
+}
+
+.hover-card-enter {
+  animation: card-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .animate-swoosh,
+  .animate-flame,
+  .animate-spark {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
