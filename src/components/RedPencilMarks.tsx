@@ -36,8 +36,14 @@ export function PencilLink({
     'M1 3 Q28 1 54 3.4 T99 1.8',
     'M1 3.6 Q22 1.2 48 2.8 T99 2.2',
   ]
+  const isInternal = href.startsWith('#')
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="pencil-link group align-baseline">
+    <a
+      href={href}
+      target={isInternal ? undefined : '_blank'}
+      rel={isInternal ? undefined : 'noreferrer'}
+      className="pencil-link group align-baseline"
+    >
       <span>{children}</span>
       <svg
         className="pointer-events-none absolute -bottom-[2px] left-0 h-[5px] w-full overflow-visible"

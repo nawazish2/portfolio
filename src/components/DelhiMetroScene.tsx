@@ -139,6 +139,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
   const [sparkKey, setSparkKey] = useState(0)
 
   const trainGroupRef = useRef<SVGGElement | null>(null)
+  const mobileTrainRef = useRef<SVGGElement | null>(null)
   const bgLayerRef = useRef<SVGGElement | null>(null)
   const midLayerRef = useRef<SVGGElement | null>(null)
   const fgLayerRef = useRef<SVGGElement | null>(null)
@@ -301,6 +302,14 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
         trainGroupRef.current.setAttribute(
           'transform',
           `translate(${trainXRef.current.toFixed(2)}, ${bounce.toFixed(2)}) rotate(${tiltDeg.toFixed(2)}, 220, 298)`,
+        )
+      }
+      if (mobileTrainRef.current) {
+        // Map desktop loop (-475..915, station at 148) cleanly to mobile viewBox (-210..270, station at 18)
+        const mobileX = ((trainXRef.current - 148) * 0.36) + 18
+        mobileTrainRef.current.setAttribute(
+          'transform',
+          `translate(${mobileX.toFixed(2)}, ${(bounce * 0.7).toFixed(2)})`,
         )
       }
 
@@ -888,7 +897,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
       className="relative w-full shrink-0 cursor-pointer select-none overflow-hidden focus:outline-none"
     >
       {/* Interactive Station Margin Annotation */}
-      <div className="pointer-events-none absolute left-[8%] bottom-[47%] z-10 flex flex-col items-start gap-[2px] sm:left-[26%] sm:bottom-[48%]">
+      <div className="pointer-events-none absolute left-[24px] bottom-[56%] z-10 flex flex-col items-start gap-[2px] sm:left-[26%] sm:bottom-[48%]">
         <div className="flex items-center gap-[7px]">
           <span
             className={`h-[7px] w-[7px] rounded-full transition-all duration-300 ${doorsOpen ? 'scale-125' : ''}`}
@@ -899,22 +908,137 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
           </span>
         </div>
         <div className="flex items-start gap-[6px] pl-[14px]">
-          <svg width="36" height="26" viewBox="0 0 38 28" fill="none" aria-hidden="true">
+          <svg width="32" height="22" viewBox="0 0 38 28" fill="none" aria-hidden="true">
             <path d="M6 2 Q10 18 32 22" stroke="var(--sandstone)" strokeWidth="1.3" strokeLinecap="round" />
             <path d="M26 17 L33 22 L26 26" stroke="var(--sandstone)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="font-mono-label pt-[2px] text-[9px] tracking-[0.04em] text-[var(--subtle)] sm:text-[9.5px]">
+          <span className="font-mono-label pt-[2px] text-[8.5px] tracking-[0.04em] text-[var(--subtle)] sm:text-[9.5px]">
             <span className="hidden sm:inline">space · express stop</span>
             <span className="sm:hidden">tap · express stop</span>
           </span>
         </div>
       </div>
 
-      {/* Full-bleed Responsive Rough.js SVG Scene */}
+      {/* DEDICATED MOBILE SCENE (< 640px): Both Gliding Metro + Arched Viaduct + India Gate Fit Cleanly! */}
+      <svg
+        viewBox="0 0 420 225"
+        preserveAspectRatio="xMidYMax meet"
+        className="block h-[220px] w-full sm:hidden"
+        fill="none"
+      >
+        <defs>
+          <clipPath id="mobile-metro-clip">
+            <rect x="0" y="95" width="234" height="110" />
+          </clipPath>
+        </defs>
+
+        {/* Soft watercolor blush behind India Gate */}
+        <ellipse cx="334" cy="145" rx="68" ry="48" fill={palette.sand} opacity={dusk ? 0.14 : 0.08} filter="url(#watercolor-blur)" />
+
+        {/* Dusk moon & stars on mobile */}
+        {dusk && (
+          <g>
+            <path d="M272 28 A8 8 0 1 1 264 38 A6.5 6.5 0 1 0 272 28 Z" fill="#F2B441" fillOpacity="0.88" />
+            <circle cx="242" cy="44" r="1.2" fill="#F2EDE4" opacity="0.65" />
+            <circle cx="386" cy="36" r="1.2" fill="#F2EDE4" opacity="0.6" />
+            <circle cx="192" cy="32" r="1.1" fill="#F2EDE4" opacity="0.55" />
+          </g>
+        )}
+
+        {/* Mobile Unobstructed India Gate (scaled cleanly from our rough.js hero!) */}
+        <g transform="translate(334, 198) scale(0.54) translate(-1126, -368)">
+          <RoughGroup items={indiaGatePaths} />
+          <text
+            x="1126"
+            y="119"
+            textAnchor="middle"
+            fontFamily="Besley, Georgia, serif"
+            fontSize="12"
+            letterSpacing="4.5"
+            fill={palette.rust}
+            opacity="0.85"
+          >
+            INDIA
+          </text>
+          {dusk && <circle cx="1126" cy="344" r="38" fill="url(#flame-halo)" />}
+          <g className="animate-flame">
+            <path
+              d="M1126 353 Q1121 344 1126 334 Q1131 344 1126 353 Z"
+              fill={palette.ochre}
+              stroke={palette.sand}
+              strokeWidth="1.2"
+            />
+          </g>
+        </g>
+
+        {/* Mobile Curved Heritage Station Canopy */}
+        <g opacity="0.85">
+          <path d="M52 162 V124 M110 162 V120 M168 162 V124" stroke={palette.ink} strokeWidth="1.05" strokeLinecap="round" />
+          <path d="M40 126 Q110 113 180 126" stroke={palette.rust} strokeWidth="1.45" strokeLinecap="round" />
+          <path d="M44 128 H176" stroke={palette.ink} strokeWidth="0.9" strokeLinecap="round" opacity="0.65" />
+        </g>
+
+        {/* Mobile 3-Arch Sandstone Yamuna Viaduct */}
+        <g>
+          <path d="M0 124 H232" stroke={palette.graphite} strokeWidth="0.65" opacity="0.5" />
+          <rect x="0" y="166" width="236" height="32" fill={palette.viaductFill} opacity="0.5" />
+          {/* 3 elliptical arches */}
+          {[40, 118, 196].map((ax, i) => (
+            <g key={i}>
+              <path d={`M${ax - 30} 198 A30 22 0 0 1 ${ax + 30} 198 Z`} fill={palette.paper} />
+              <path d={`M${ax - 30} 198 A30 22 0 0 1 ${ax + 30} 198`} stroke={palette.rust} strokeWidth="1.35" strokeLinecap="round" />
+            </g>
+          ))}
+          <rect x="0" y="161" width="236" height="6" fill={palette.paper} stroke={palette.ink} strokeWidth="1.2" />
+          <path d="M0 198 H420" stroke={palette.ink} strokeWidth="1.15" opacity="0.78" />
+        </g>
+
+        {/* Mobile Gliding Lead Yellow Line Metro Coach */}
+        <g clipPath="url(#mobile-metro-clip)">
+          <g ref={mobileTrainRef} transform="translate(18, 0)">
+            <g transform="translate(0, 160) scale(0.68) translate(-210, -295)">
+              {dusk && (
+                <polygon points="434,282 515,270 515,294 434,288" fill="url(#headlight-cone)" />
+              )}
+              <RoughGroup items={trainPaths} />
+              {sparkKey > 0 && (
+                <g key={`m-${sparkKey}`} className="animate-spark">
+                  <path
+                    d="M336 232 L330 219 M336 232 L344 220 M336 232 L322 229 M336 232 L350 230"
+                    stroke="#F2B441"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="336" cy="232" r="4" fill="#FFF4C2" />
+                </g>
+              )}
+            </g>
+          </g>
+        </g>
+
+        {/* Two warm Lutyens Trees masking the viaduct transition */}
+        <g transform="translate(238, 198) scale(0.55) translate(-858, -368)">
+          <RoughGroup items={treesPaths} />
+        </g>
+
+        {/* Yamuna blue water ripples */}
+        {[24, 96, 174, 260, 344].map((wx, i) => (
+          <path
+            key={i}
+            d={`M${wx} ${i % 2 === 0 ? 210 : 215} Q${wx + 8} ${i % 2 === 0 ? 207 : 212} ${wx + 16} ${i % 2 === 0 ? 210 : 215} T${wx + 32} ${i % 2 === 0 ? 210 : 215}`}
+            stroke={palette.yamuna}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.72"
+          />
+        ))}
+      </svg>
+
+      {/* DESKTOP FULL-BLEED RESPONSIVE ROUGH.JS SVG SCENE (>= 640px) */}
       <svg
         viewBox="0 0 1440 410"
         preserveAspectRatio="xMidYMax slice"
-        className="og-scene-svg block h-[235px] w-full sm:h-[325px] md:h-[375px] lg:h-[400px]"
+        className="og-scene-svg hidden h-[325px] w-full sm:block md:h-[375px] lg:h-[400px]"
         fill="none"
       >
         <defs>
