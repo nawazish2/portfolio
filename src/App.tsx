@@ -20,7 +20,7 @@ const LINKS = {
   x: 'https://x.com/nawazish_khan1',
   linkedin: 'https://www.linkedin.com/in/nawazishkhan8/',
   cuprim: 'https://github.com/nawazish2/cuprim',
-  arjuna: 'https://arjuna-agri.vercel.app',
+  labexam: 'https://github.com/nawazish2/labexam-ai',
   chaiTailwind: 'https://nawazish2.github.io/chai-tailwind',
 }
 
@@ -153,8 +153,8 @@ export default function App() {
                     </HoverPreviewLink>
                   </span>{' '}
                   and shipping{' '}
-                  <PencilLink href={LINKS.arjuna} variant={2}>
-                    Arjuna Agri
+                  <PencilLink href={LINKS.labexam} variant={2}>
+                    LabExam AI
                   </PencilLink>{' '}
                   — mostly late at night with{' '}
                   <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
@@ -224,7 +224,7 @@ export default function App() {
                     href="#projects"
                     className="font-mono-label text-[10px] font-medium tracking-[0.04em] text-[var(--sandstone)]"
                   >
-                    5 projects ↓
+                    3 projects ↓
                   </a>
                 </div>
                 <p className="font-editorial text-[12.5px] italic leading-[18px] text-[var(--muted)]">
@@ -258,7 +258,7 @@ export default function App() {
                       href="#projects"
                       className="text-[var(--sandstone)] underline decoration-[var(--sandstone)]/50 underline-offset-2 transition-colors hover:decoration-[var(--sandstone)]"
                     >
-                      5 projects ↓
+                      3 projects ↓
                     </a>
                   </span>
                   <span>stack — Swift &amp; TypeScript</span>

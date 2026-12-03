@@ -26,16 +26,17 @@ function SketchDivider({ strong = false }: { strong?: boolean }) {
 function ProjectDoodle({ slug }: { slug: string }) {
   const cls = 'h-[18px] w-[18px] shrink-0 text-[var(--ink)]'
   switch (slug) {
-    case 'arjuna-agri':
+    case 'labexam-ai':
       return (
         <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
           <path
-            d="M4 16 C4 9 9 4 16 4 C16 11 11 16 4 16 Z"
+            d="M7.5 3.5 H12.5 M8.5 3.5 V8 L4.5 15.2 C4.1 16 4.7 17 5.6 17 H14.4 C15.3 17 15.9 16 15.5 15.2 L11.5 8 V3.5"
             stroke="currentColor"
             strokeWidth="1.35"
+            strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <path d="M4 16 C7.5 12.5 10.5 9.5 14 6.5" stroke="var(--neem)" strokeWidth="1.25" strokeLinecap="round" />
+          <path d="M6.8 13.2 H13.2" stroke="var(--sandstone)" strokeWidth="1.35" strokeLinecap="round" />
         </svg>
       )
     case 'cuprim':
@@ -44,13 +45,6 @@ function ProjectDoodle({ slug }: { slug: string }) {
           <rect x="2.5" y="4" width="15" height="12" rx="2" stroke="currentColor" strokeWidth="1.35" />
           <path d="M2.5 8 H17.5" stroke="currentColor" strokeWidth="1.15" />
           <path d="M5.5 11.5 H12.5" stroke="var(--sandstone)" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      )
-    case 'campusforms':
-      return (
-        <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-          <path d="M4.5 2.5 H12.5 L15.5 5.5 V17.5 H4.5 V2.5 Z" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" />
-          <path d="M7.5 9 H12.5 M7.5 12.5 H11.5" stroke="var(--sandstone)" strokeWidth="1.25" strokeLinecap="round" />
         </svg>
       )
     case 'parkit':
@@ -66,13 +60,7 @@ function ProjectDoodle({ slug }: { slug: string }) {
         </svg>
       )
     default:
-      return (
-        <svg viewBox="0 0 19 22" fill="none" className={cls} aria-hidden="true">
-          <path d="M6 6 Q5 3 7 1 M11 5 Q10 2.5 12 1" stroke="var(--sandstone)" strokeWidth="1.25" strokeLinecap="round" />
-          <path d="M3.5 9 L5 19 Q9.5 21 14 19 L15.5 9 Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-          <path d="M3.5 9 Q9.5 11.2 15.5 9" stroke="currentColor" strokeWidth="1.2" />
-        </svg>
-      )
+      return null
   }
 }
 
@@ -83,7 +71,7 @@ export function ProjectsSection({
   dusk: boolean
   onToggleDusk: () => void
 }) {
-  const [expandedSlug, setExpandedSlug] = useState<string | null>('arjuna-agri')
+  const [expandedSlug, setExpandedSlug] = useState<string | null>('labexam-ai')
   const [showAllOss, setShowAllOss] = useState(false)
 
   const visibleOss = showAllOss ? OSS_PRS : OSS_PRS.slice(0, 3)

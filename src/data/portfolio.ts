@@ -21,15 +21,15 @@ export interface OssPr {
 export const PROJECTS: ProjectItem[] = [
   {
     num: '01',
-    slug: 'arjuna-agri',
-    title: 'Arjuna Agri',
-    category: 'AI · Web App',
-    oneLiner: 'AI farming assistant for Indian farmers — soil analysis, crop disease photo detection, and irrigation planning.',
-    highlight: 'Groq (Llama 3.3 70B) with automatic Gemini fallback, 24h caching & key rotation.',
-    stack: ['Next.js', 'TypeScript', 'Gemini API', 'Groq', 'Supabase'],
-    live: 'https://arjuna-agri.vercel.app',
-    liveLabel: 'live ↗',
-    github: 'https://github.com/nawazish2/arjunaAgri',
+    slug: 'labexam-ai',
+    title: 'LabExam AI',
+    category: 'AI · EdTech',
+    oneLiner:
+      'AI platform for cheat-resistant lab practical exams — unique question per student, hidden tests, and a voice viva on their code.',
+    highlight:
+      'Dockerized code sandbox for hidden-test grading, copy checker, and AI-code detector guiding a targeted voice viva — teacher signs off every mark.',
+    stack: ['FastAPI', 'React', 'TypeScript', 'Docker', 'Python'],
+    github: 'https://github.com/nawazish2/labexam-ai',
   },
   {
     num: '02',
@@ -45,18 +45,6 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     num: '03',
-    slug: 'campusforms',
-    title: 'CampusForms',
-    category: 'Full-Stack',
-    oneLiner: 'Campus form builder with 10 question types, 14 templates, and a public notice board.',
-    highlight: 'Server-enforced anonymity (never stores name, email, or IP) with flood limits.',
-    stack: ['Next.js', 'TypeScript', 'Convex', 'Tailwind CSS'],
-    live: 'https://campusforms.vercel.app',
-    liveLabel: 'live ↗',
-    github: 'https://github.com/nawazish2/campusforms',
-  },
-  {
-    num: '04',
     slug: 'parkit',
     title: 'ParkIt',
     category: 'Full-Stack · Realtime',
@@ -66,18 +54,6 @@ export const PROJECTS: ProjectItem[] = [
     live: 'https://parkit-kappa.vercel.app/',
     liveLabel: 'live ↗',
     github: 'https://github.com/nawazish2/parkit',
-  },
-  {
-    num: '05',
-    slug: 'chai-tailwind',
-    title: 'ChaiTailwind',
-    category: 'From Scratch',
-    oneLiner: 'Utility-first CSS engine built from scratch that parses chai-* classes straight through DOM APIs.',
-    highlight: 'Zero-dependency parser and live DOM composition pipeline.',
-    stack: ['JavaScript', 'DOM APIs'],
-    live: 'https://nawazish2.github.io/chai-tailwind',
-    liveLabel: 'demo ↗',
-    github: 'https://github.com/nawazish2/chai-tailwind',
   },
 ]
 
