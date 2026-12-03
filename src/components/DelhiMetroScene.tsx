@@ -914,7 +914,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
       <svg
         viewBox="0 0 1440 410"
         preserveAspectRatio="xMidYMax slice"
-        className="block h-[235px] w-full sm:h-[325px] md:h-[375px] lg:h-[400px]"
+        className="og-scene-svg block h-[235px] w-full sm:h-[325px] md:h-[375px] lg:h-[400px]"
         fill="none"
       >
         <defs>

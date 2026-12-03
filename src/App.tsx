@@ -94,7 +94,7 @@ export default function App() {
       <LetterpressFilter dusk={dusk} />
 
       {/* Upper Optical Stage */}
-      <main className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-start px-6 pt-8 sm:px-10 sm:pt-16 md:px-12 md:pt-20 lg:pt-24">
+      <main className="og-main mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-start px-6 pt-8 sm:px-10 sm:pt-16 md:px-12 md:pt-20 lg:pt-24">
         <div className="flex w-full flex-col justify-between gap-8 md:flex-row md:items-start md:gap-12">
           {/* Left Personal Editorial Column */}
           <div className="flex max-w-[620px] flex-col gap-6 sm:gap-7">

@@ -178,6 +178,16 @@
   animation: card-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Short-viewport / laptop & 1200x630 OG card fit */
+@media (max-height: 740px) and (min-width: 768px) {
+  .og-main {
+    padding-top: 32px !important;
+  }
+  .og-scene-svg {
+    height: 270px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .animate-swoosh,
