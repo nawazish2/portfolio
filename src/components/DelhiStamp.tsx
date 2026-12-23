@@ -12,7 +12,7 @@ export function DelhiStamp({
   const stampRed = dusk ? '#E26D47' : '#C64B28'
   const sunFill = dusk ? '#F2B441' : '#DE9A26'
 
-  const label = dusk ? 'Switch back to Morning Paper (D)' : 'Switch to Delhi Dusk mode (D)'
+  const label = dusk ? 'Switch back to Morning Paper (D)' : 'Switch to night mode (D)'
 
   if (compact) {
     return (
@@ -49,7 +49,7 @@ export function DelhiStamp({
           className="font-mono-label absolute bottom-[13px] text-[6.5px] font-bold tracking-[0.06em]"
           style={{ color: stampRed }}
         >
-          DL·110001
+          NK · DELHI
         </span>
       </button>
     )
@@ -96,7 +96,7 @@ export function DelhiStamp({
         className="font-mono-label absolute left-[92px] top-[63px] w-[56px] text-center text-[7.5px] font-bold tracking-[0.08em]"
         style={{ color: stampRed }}
       >
-        DL·110001
+        NK · DELHI
       </span>
       <span
         className="font-mono-label absolute left-[26px] top-[43px] w-[44px] text-center text-[6.5px] font-semibold tracking-[0.06em]"
@@ -105,7 +105,7 @@ export function DelhiStamp({
         DELHI GPO
       </span>
       <span className="font-mono-label pointer-events-none absolute -bottom-4 right-1 text-[8.5px] tracking-[0.06em] text-[var(--subtle)] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-        {dusk ? 'morning [d]' : 'dusk [d]'}
+        {dusk ? 'morning [d]' : 'night [d]'}
       </span>
     </button>
   )

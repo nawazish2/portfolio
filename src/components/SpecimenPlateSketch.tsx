@@ -37,7 +37,7 @@ export function SpecimenPlateSketch({ slug, dusk }: SpecimenPlateSketchProps) {
       t.setAttribute('x', String(x))
       t.setAttribute('y', String(y))
       t.setAttribute('fill', fill)
-      t.setAttribute('font-family', '"IBM Plex Mono", monospace')
+      t.setAttribute('font-family', 'var(--font-mono)')
       t.setAttribute('font-size', String(size))
       t.setAttribute('letter-spacing', letterSpacing)
       t.textContent = content
@@ -165,6 +165,9 @@ export function SpecimenPlateSketch({ slug, dusk }: SpecimenPlateSketchProps) {
             seed: 130 + idx,
           })
         )
+        const mark = svg.lastElementChild as SVGGElement
+        mark.classList.add('voice')
+        mark.style.animationDelay = `${idx * 48}ms`
       })
       addText(212, 85, 'VOICE VIVA', 7.5, subtle)
     } else if (slug === 'cuprim') {
@@ -228,6 +231,9 @@ export function SpecimenPlateSketch({ slug, dusk }: SpecimenPlateSketchProps) {
             seed: 220 + idx,
           })
         )
+        const mark = svg.lastElementChild as SVGGElement
+        mark.classList.add('quota')
+        mark.style.animationDelay = `${idx * 48}ms`
       })
       addText(74, 99, 'LOCAL-ONLY · ZERO TELEMETRY', 7, subtle)
     } else if (slug === 'parkit') {
@@ -263,6 +269,7 @@ export function SpecimenPlateSketch({ slug, dusk }: SpecimenPlateSketchProps) {
           )
         } else {
           addText(x + 19, 35, 'A4', 8, subtle)
+          svg.lastElementChild?.classList.add('bay-label')
         }
       })
 
@@ -327,6 +334,16 @@ export function SpecimenPlateSketch({ slug, dusk }: SpecimenPlateSketchProps) {
         })
       )
       addText(170, 94, 'SOCKET.IO · LIVE', 7.6, neem)
+      const car = document.createElementNS(ns, 'g')
+      car.classList.add('parking-car')
+      car.append(
+        rc.path('M230 42L231 22Q238 18 245 22L246 42Q238 46 230 42Z', {
+          seed: 352, stroke: ink, fill: terracotta, fillStyle: 'solid', roughness: .55,
+        }),
+        rc.rectangle(233, 26, 10, 6, { seed: 353, stroke: ink, fill: paper, fillStyle: 'solid', roughness: .45 }),
+        rc.line(234, 39, 242, 39, { seed: 354, stroke: paper }),
+      )
+      svg.append(car)
     }
   }, [slug, dusk])
 

@@ -1,6 +1,7 @@
-import { OSS_GROUPS, PROJECTS } from '../data/portfolio'
+import { LINKS, MERGED_COUNT, OSS_GROUPS, PROJECTS } from '../data/portfolio'
 import { PencilLink } from './RedPencilMarks'
-import { SpecimenPlateSketch } from './SpecimenPlateSketch'
+import { Desk, Preview } from './Desk'
+import { useState, type ReactNode } from 'react'
 
 function SketchDivider({ strong = false }: { strong?: boolean }) {
   return (
@@ -23,88 +24,35 @@ function SketchDivider({ strong = false }: { strong?: boolean }) {
   )
 }
 
-export function ProjectsSection({
-  dusk,
-  onToggleDusk,
-}: {
-  dusk: boolean
-  onToggleDusk: () => void
-}) {
-  const plateSurface = dusk
-    ? 'bg-[#24201C] border-[#3A342E] hover:border-[#E57A54]/60'
-    : 'bg-[#FAF8F4] border-[#DFDAD0] hover:border-[#C85A32]/55'
+export function ProjectsSection({ dusk, themeControl }: { dusk: boolean; themeControl: ReactNode }) {
+  const [expanded, setExpanded] = useState(false)
 
   return (
     <section
       id="projects"
-      aria-label="Selected Specimens and Open-Source Field Ledger"
+      aria-label="Projects and contributions"
       className="mx-auto w-full max-w-[1040px] px-6 pb-14 pt-12 sm:px-10 sm:pb-20 sm:pt-16 md:px-12"
     >
-      {/* Selected Specimens Header */}
-      <div className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-editorial text-[15px] italic text-[var(--sandstone)]">*</span>
-            <h2 className="font-mono-label text-[10.5px] font-medium tracking-[0.14em] text-[var(--ink)] sm:text-[11px]">
-              SELECTED SPECIMENS — THINGS I&apos;VE BUILT
-            </h2>
-          </div>
-          <span className="font-mono-label hidden text-[10px] tracking-[0.06em] text-[var(--subtle)] sm:inline">
-            FIG. 01 — 03 · NEW DELHI SKETCHBOOK
-          </span>
-        </div>
-        <SketchDivider strong />
-      </div>
-
-      {/* 3-Column Specimen Plates Grid (Stacks cleanly on Mobile) */}
-      <div className="mt-7 grid grid-cols-1 gap-8 md:mt-8 md:grid-cols-3 md:gap-7">
+      <h2 className="section-heading">Things I’ve built</h2>
+      <SketchDivider strong />
+      <div className="mt-7 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-7">
         {PROJECTS.map((project, idx) => {
-          const primaryHref = project.live ?? project.github
           return (
-            <article key={project.slug} className="group flex flex-col gap-3.5">
-              {/* Hand-drawn Rough.js Specimen Plate */}
-              <a
-                href={primaryHref}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open ${project.title}`}
-                className={`flex flex-col justify-between rounded-[3px] border px-4 py-3.5 transition-colors duration-200 ${plateSurface}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-label truncate text-[9px] tracking-[0.08em] text-[var(--subtle)]">
-                    {project.figLabel}
-                  </span>
-                  <span className="font-mono-label shrink-0 text-[9px] tracking-[0.06em] text-[var(--sandstone)]">
-                    {project.plateTag}
-                  </span>
-                </div>
-
-                <div className="my-1.5">
-                  <SpecimenPlateSketch slug={project.slug} dusk={dusk} />
-                </div>
-
-                <div className="font-mono-label flex flex-wrap items-center gap-x-1.5 text-[9px] tracking-[0.03em] text-[var(--muted)]">
-                  {project.stack.map((tech, tIdx) => (
-                    <span key={tech} className="inline-flex items-center gap-1.5">
-                      <span>{tech}</span>
-                      {tIdx < project.stack.length - 1 && <span className="opacity-45">·</span>}
-                    </span>
-                  ))}
-                </div>
-              </a>
+            <article key={project.slug} className="group flex flex-col gap-2 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:items-center sm:max-lg:gap-7">
+              <Preview project={project} dusk={dusk} />
 
               {/* Title + Links + Concise Editorial Description */}
               <div className="flex flex-col gap-1.5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="ink-press font-editorial text-[20px] font-normal leading-snug text-[var(--ink)] sm:text-[21px]">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <h3 className="project-name">
                     {project.title}
                   </h3>
-                  <div className="flex shrink-0 items-center gap-3 font-mono-label text-[10.5px]">
+                  <div className="project-links flex shrink-0 items-center gap-3 font-mono-label text-[12px]">
                     {project.live ? (
                       <>
                         <PencilLink href={project.live} variant={(idx % 3) as 0 | 1 | 2}>
                           <span className="text-[var(--sandstone)]">
-                            {project.liveLabel ?? 'live ↗'}
+                            {project.liveLabel ?? 'Live ↗'}
                           </span>
                         </PencilLink>
                         <a
@@ -113,18 +61,18 @@ export function ProjectsSection({
                           rel="noreferrer"
                           className="text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
                         >
-                          code ↗
+                          Code ↗
                         </a>
                       </>
                     ) : (
                       <PencilLink href={project.github} variant={(idx % 3) as 0 | 1 | 2}>
-                        <span className="text-[var(--sandstone)]">code ↗</span>
+                        <span className="text-[var(--sandstone)]">Code ↗</span>
                       </PencilLink>
                     )}
                   </div>
                 </div>
 
-                <p className="font-editorial text-[13.5px] leading-[1.6] text-[var(--muted)] sm:text-[14px]">
+                <p className="description">
                   {project.oneLiner}
                 </p>
               </div>
@@ -133,72 +81,63 @@ export function ProjectsSection({
         })}
       </div>
 
-      {/* Compact 2-Column Open-Source Field Ledger */}
-      <div id="open-source" className="mt-12 sm:mt-14">
-        <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="font-editorial text-[14px] text-[var(--neem)]">✦</span>
-              <h2 className="font-mono-label text-[10.5px] font-medium tracking-[0.14em] text-[var(--ink)] sm:text-[11px]">
-                OPEN-SOURCE FIELD LEDGER
-              </h2>
-            </div>
-            <span className="font-mono-label text-[10px] tracking-[0.06em] text-[var(--neem)]">
-              06 MERGED UPSTREAM PRS · 4 REPOS
-            </span>
-          </div>
-          <SketchDivider strong />
+      <section id="open-source" className="mt-16 scroll-mt-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <h2 className="section-heading">Open source</h2>
+          <a className="font-mono-label text-[12px] text-[var(--neem)] py-2 hover:underline" href={LINKS.github}>
+            {MERGED_COUNT} merged PRs across {OSS_GROUPS.length} repos ↗
+          </a>
         </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
-          {OSS_GROUPS.map((group) => (
-            <div
-              key={group.repo}
-              className="flex flex-col gap-1 border-b border-dashed border-[var(--hairline)] pb-3.5"
-            >
-              <div className="flex items-baseline justify-between gap-3 font-mono-label">
-                <span className="truncate text-[11px] font-medium text-[var(--ink)] sm:text-[11.5px]">
-                  {group.repo}
-                </span>
-                <div className="flex shrink-0 items-center gap-1.5 text-[10.5px] text-[var(--sandstone)]">
-                  {group.prs.map((pr, pIdx) => (
-                    <span key={pr.url} className="inline-flex items-center gap-1.5">
-                      <a
-                        href={pr.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="transition-opacity hover:underline hover:opacity-80"
-                      >
-                        {pr.label} ↗
-                      </a>
-                      {pIdx < group.prs.length - 1 && (
-                        <span className="text-[var(--subtle)] opacity-60">·</span>
-                      )}
-                    </span>
+        <SketchDivider strong />
+        <div id="merged-list" className="grid gap-x-12 md:grid-cols-2">
+          {(expanded ? OSS_GROUPS : OSS_GROUPS.slice(0, 2)).map(group => (
+            <article key={group.repo} className="border-b border-dashed border-[var(--hairline)] py-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 font-mono-label">
+                <h3 className="flex items-center gap-2 text-[14px] font-semibold">
+                  <svg width="21" height="23" viewBox="0 0 24 26" fill="none" stroke="var(--neem)" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 7 Q5 13 6 18 M6 7 Q8 15 16 14" />
+                    <path d="M6 2c4 0 4 5.6 0 5.5S2 2 6 2ZM6 18c4-.4 4 6-.2 5.7S2.3 18 6 18ZM19 11c4 0 4 6 0 6s-4-5.5 0-6Z" />
+                  </svg>
+                  <a href={`https://github.com/${group.repo}`} className="hover:underline">{group.name ?? group.repo.split('/')[1]}</a>
+                </h3>
+                <div className="flex gap-3 text-[12px] text-[var(--sandstone)]">
+                  {group.prs.map(pr => (
+                    <a key={pr.url} href={pr.url} aria-label={group.repo + ' pull request ' + pr.label + ' ' + pr.detail} data-detail={pr.detail} className="pr-link py-2 hover:underline">{pr.label} ↗</a>
                   ))}
                 </div>
               </div>
-              <p className="font-editorial text-[13.5px] leading-[1.55] text-[var(--muted)]">
-                {group.summary}
-              </p>
-            </div>
+              <p className="description">{group.summary}</p>
+            </article>
           ))}
         </div>
-      </div>
+        <button type="button" className="more-work" aria-controls="merged-list" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'Show fewer contributions −' : 'All ' + MERGED_COUNT + ' contributions +'}
+        </button>
+      </section>
 
-      {/* Quiet Editorial Colophon */}
-      <footer className="mt-10 flex flex-col gap-3 sm:mt-12">
+      <Desk />
+
+      <footer className="mt-16">
+        <div className="postcard">
+          <div>
+            <h2 className="section-heading">Let’s talk over chai.</h2>
+            <p className="text-[var(--muted)]">B.Tech CSE ’27 · Open to software engineering roles</p>
+            <a className="send" href={'mailto:' + LINKS.email}>{LINKS.email}
+              <svg width="27" height="27" viewBox="0 0 32 32" stroke="currentColor" fill="none" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2 13L29 4L21 28L14 19L9 24L10 17ZM10 17L29 4L14 19M10 17L14 19"/>
+              </svg>
+            </a>
+          </div>
+          <div className="signoff">
+            <Chai />
+            <img src="/signature.svg" alt="Nawazish" width="104" />
+          </div>
+        </div>
         <SketchDivider />
-        <div className="flex flex-col items-start justify-between gap-2.5 pt-2.5 font-mono-label text-[10px] tracking-[0.04em] text-[var(--subtle)] sm:flex-row sm:items-center sm:text-[10.5px]">
-          <span>sketched in new delhi · b.tech cse ’27 · open to sde roles</span>
+        <div className="flex flex-col items-start justify-between gap-2.5 pt-2.5 font-mono-label text-[12px] text-[var(--muted)] sm:flex-row sm:items-center">
+          <span>Sketched in New Delhi · NK</span>
           <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={onToggleDusk}
-              className="cursor-pointer transition-colors hover:text-[var(--ink)]"
-            >
-              {dusk ? 'morning paper [d]' : 'delhi dusk [d]'}
-            </button>
+            {themeControl}
             <a href="#top" className="transition-colors hover:text-[var(--sandstone)]">
               ↑ top
             </a>
@@ -206,5 +145,19 @@ export function ProjectsSection({
         </div>
       </footer>
     </section>
+  )
+}
+
+function Chai() {
+  return (
+    <svg className="chai w-14 shrink-0 sm:w-20" viewBox="0 0 94 104" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <g stroke="var(--sandstone)">
+        <path d="M36 30C23 18 46 18 35 6M48 28C34 19 58 14 46 2M60 30Q53 25 60 19T60 9" />
+      </g>
+      <path d="M17 43Q19 56 29 88Q47 98 65 88L76 42" fill="var(--sandstone)" fillOpacity=".13"/>
+      <path d="M17 43C9 31 83 30 76 43S16 53 17 42ZM19 49Q46 62 75 48M26 79Q49 89 67 78M30 59L35 75M38 60L41 77M47 61V78M56 60L53 77M64 58L60 75"/>
+      <path d="M22 44Q43 33 71 43Q51 54 22 44" fill="var(--sandstone)" stroke="none"/>
+      <path d="M7 94Q40 98 87 93M26 98L66 97" opacity=".55"/>
+    </svg>
   )
 }

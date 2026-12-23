@@ -5,6 +5,10 @@ export function shuffleTo(
   onUpdate: (value: string) => void,
   durationMs = 360,
 ): () => void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    onUpdate(target)
+    return () => {}
+  }
   const start = performance.now()
   let rafId = 0
 

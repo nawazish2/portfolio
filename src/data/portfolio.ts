@@ -1,13 +1,17 @@
+export const LINKS = {
+  email: 'knawazish153@gmail.com',
+  github: 'https://github.com/nawazish2',
+  x: 'https://x.com/nawazish_khan1',
+  linkedin: 'https://www.linkedin.com/in/nawazishkhan8/',
+  cuprim: 'https://github.com/nawazish2/cuprim',
+  labexam: 'https://github.com/nawazish2/labexam-ai',
+  chaiTailwind: 'https://nawazish2.github.io/chai-tailwind',
+}
+
 export interface ProjectItem {
-  num: string
   slug: 'labexam-ai' | 'cuprim' | 'parkit'
-  figLabel: string
-  plateTag: string
   title: string
-  category: string
   oneLiner: string
-  highlight: string
-  stack: string[]
   live?: string
   liveLabel?: string
   github: string
@@ -15,8 +19,10 @@ export interface ProjectItem {
 
 export interface OssRepoGroup {
   repo: string
+  name?: string
   prs: {
     label: string
+    detail: string
     url: string
   }[]
   summary: string
@@ -24,78 +30,67 @@ export interface OssRepoGroup {
 
 export const PROJECTS: ProjectItem[] = [
   {
-    num: '01',
     slug: 'labexam-ai',
-    figLabel: 'FIG. 01 · SANDBOX + VIVA',
-    plateTag: 'AI · EDTECH',
     title: 'LabExam AI',
-    category: 'AI · EdTech',
-    oneLiner:
-      'Cheat-resistant lab exams — unique question per student, Docker hidden-test grading, copy & AI detector, and a voice viva on their code.',
-    highlight:
-      'Teacher signs off every final mark after reviewing the sandbox test results and voice viva transcript.',
-    stack: ['FastAPI', 'React', 'Docker', 'Python'],
+    oneLiner: 'Coding exams with automated grading and a spoken viva based on your code.',
     github: 'https://github.com/nawazish2/labexam-ai',
   },
   {
-    num: '02',
     slug: 'cuprim',
-    figLabel: 'FIG. 02 · MACOS MENU BAR',
-    plateTag: 'SWIFT · NATIVE',
     title: 'Cuprim',
-    category: 'macOS · Native',
-    oneLiner:
-      'Native macOS menu-bar utility for tracking Claude, Codex, Cursor, and Grok AI quotas locally with zero backend.',
-    highlight:
-      'Built purely in SwiftUI + AppKit with zero telemetry and instant menu-bar popover inspection.',
-    stack: ['Swift', 'SwiftUI', 'AppKit'],
+    oneLiner: 'Four AI usage limits, one Mac menu bar. Everything stays on your Mac.',
     live: 'https://github.com/nawazish2/cuprim/releases/latest',
-    liveLabel: 'release ↗',
+    liveLabel: 'Release ↗',
     github: 'https://github.com/nawazish2/cuprim',
   },
   {
-    num: '03',
     slug: 'parkit',
-    figLabel: 'FIG. 03 · REALTIME SLOT MAP',
-    plateTag: 'FULL-STACK',
     title: 'ParkIt',
-    category: 'Full-Stack · Realtime',
-    oneLiner:
-      'Real-time smart parking platform with 3 role-based portals, 22 REST endpoints, Socket.io slot sync, and Razorpay checkout.',
-    highlight:
-      'Sub-second live bay updates over WebSockets with HMAC SHA-256 verified payment webhooks.',
-    stack: ['React', 'Node', 'Socket.io', 'MySQL'],
+    oneLiner: 'Find, reserve and pay for an open parking spot on a live map.',
     live: 'https://parkit-kappa.vercel.app/',
-    liveLabel: 'live ↗',
+    liveLabel: 'Live ↗',
     github: 'https://github.com/nawazish2/parkit',
   },
 ]
 
 export const OSS_GROUPS: OssRepoGroup[] = [
   {
+    repo: 'assistant-ui/assistant-ui',
+    prs: [{ label: '#11527', detail: 'Keep backticks inside Slack diagram blocks', url: 'https://github.com/assistant-ui/assistant-ui/pull/11527' }],
+    summary: 'Fixed diagrams that broke Slack code blocks.',
+  },
+  {
+    repo: 'middleapi/orpc',
+    name: 'oRPC',
+    prs: [{ label: '#2554', detail: 'Show how to inject NestJS providers with forRootAsync', url: 'https://github.com/middleapi/orpc/pull/2554' }],
+    summary: 'Documented NestJS dependency injection for middleware.',
+  },
+  {
     repo: 'libredb/libredb-studio',
-    prs: [{ label: '#989', url: 'https://github.com/libredb/libredb-studio/pull/989' }],
-    summary: 'Disclosed proxy-recorded denial omissions in the Admin Audit security surface.',
+    prs: [{ label: '#989', detail: 'Explain missing proxy denials in the admin audit log', url: 'https://github.com/libredb/libredb-studio/pull/989' }],
+    summary: 'Clarified which blocked requests the audit log omits.',
   },
   {
     repo: 'ConvoBrains/zero-cost-crm',
-    prs: [{ label: '#89', url: 'https://github.com/ConvoBrains/zero-cost-crm/pull/89' }],
-    summary: 'Built Settings UI editor for championStatusToStage pipeline mapping.',
+    prs: [{ label: '#89', detail: 'Map champion statuses to pipeline stages', url: 'https://github.com/ConvoBrains/zero-cost-crm/pull/89' }],
+    summary: 'Built a settings editor for pipeline stages.',
   },
   {
-    repo: 'xevrion/breakscale',
+    repo: 'workersio/breakscale',
     prs: [
-      { label: '#56', url: 'https://github.com/xevrion/breakscale/pull/56' },
-      { label: '#71', url: 'https://github.com/xevrion/breakscale/pull/71' },
+      { label: '#56', detail: 'Enforce load balancer capacity limits', url: 'https://github.com/workersio/breakscale/pull/56' },
+      { label: '#71', detail: 'Suggest a fix for overloaded components', url: 'https://github.com/workersio/breakscale/pull/71' },
     ],
-    summary: 'Fixed load-balancer admission control & added backpressure-aware fix suggestions.',
+    summary: 'Fixed capacity limits and suggested fixes for overloaded services.',
   },
   {
     repo: 'navyabijoy/invisible-notes',
     prs: [
-      { label: '#27', url: 'https://github.com/navyabijoy/invisible-notes/pull/27' },
-      { label: '#11', url: 'https://github.com/navyabijoy/invisible-notes/pull/11' },
+      { label: '#27', detail: 'Keep toolbar controls visible on narrow notes', url: 'https://github.com/navyabijoy/invisible-notes/pull/27' },
+      { label: '#11', detail: 'Add a monospace toggle to the toolbar', url: 'https://github.com/navyabijoy/invisible-notes/pull/11' },
     ],
-    summary: 'Fixed default-width toolbar overflow & shipped monospace font toggle.',
+    summary: 'Fixed toolbar overflow and added a monospace option.',
   },
 ]
+
+export const MERGED_COUNT = OSS_GROUPS.reduce((count, group) => count + group.prs.length, 0)

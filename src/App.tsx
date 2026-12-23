@@ -6,58 +6,51 @@ import { LetterpressFilter } from './components/LetterpressFilter'
 import { ProjectsSection } from './components/ProjectsSection'
 import {
   GlobeDoodle,
-  KulhadChaiDoodle,
   MiniIndiaGateIcon,
   PencilLink,
   RedPencilSwoosh,
-  SparkDoodle,
 } from './components/RedPencilMarks'
 import { shuffleTo } from './utils/shuffleText'
+import { LINKS, MERGED_COUNT, PROJECTS } from './data/portfolio'
 
-const LINKS = {
-  email: 'knawazish153@gmail.com',
-  github: 'https://github.com/nawazish2',
-  x: 'https://x.com/nawazish_khan1',
-  linkedin: 'https://www.linkedin.com/in/nawazishkhan8/',
-  cuprim: 'https://github.com/nawazish2/cuprim',
-  labexam: 'https://github.com/nawazish2/labexam-ai',
-  chaiTailwind: 'https://nawazish2.github.io/chai-tailwind',
-}
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
+const modes = ['auto', 'morning', 'evening', 'dusk'] as const
+type Mode = typeof modes[number]
 
-function formatDelhiTime(): string {
+function savedMode(): Mode {
   try {
-    return new Intl.DateTimeFormat('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(new Date())
-  } catch {
-    return '13:25'
-  }
+    const saved = localStorage.getItem('delhi-theme')
+    return modes.find(mode => mode === saved) ?? 'auto'
+  } catch { return 'auto' }
 }
 
 export default function App() {
   const [emailText, setEmailText] = useState('email')
   const [copied, setCopied] = useState(false)
-  const [dusk, setDusk] = useState(false)
-  const [delhiTime, setDelhiTime] = useState(formatDelhiTime)
+  const [mode, setMode] = useState<Mode>(savedMode)
+  const [delhiTime, setDelhiTime] = useState(() => clock.format(new Date()))
+  const hour = Number(delhiTime.slice(0, 2))
+  const theme = mode !== 'auto' ? mode : hour < 6 || hour >= 19 ? 'dusk' : hour >= 16 ? 'evening' : 'morning'
+  const dusk = theme === 'dusk'
   const cancelShuffleRef = useRef<(() => void) | null>(null)
   const timerRef = useRef<number | null>(null)
 
   const toggleDusk = useCallback(() => {
-    setDusk((prev) => !prev)
-  }, [])
+    setMode(theme === 'dusk' ? 'morning' : 'dusk')
+  }, [theme])
 
   useEffect(() => {
-    document.documentElement.dataset.theme = dusk ? 'dusk' : 'morning'
-  }, [dusk])
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('delhi-theme', mode) } catch { /* Private storage can be unavailable. */ }
+  }, [mode, theme])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.key === 'd' || e.key === 'D') && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const tag = (e.target as HTMLElement | null)?.tagName
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
         toggleDusk()
       }
     }
@@ -67,13 +60,18 @@ export default function App() {
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setDelhiTime(formatDelhiTime())
+      setDelhiTime(clock.format(new Date()))
     }, 15_000)
     return () => window.clearInterval(id)
   }, [])
 
-  const handleCopyEmail = () => {
-    navigator.clipboard?.writeText(LINKS.email).catch(() => {})
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(LINKS.email)
+    } catch {
+      window.location.href = 'mailto:' + LINKS.email
+      return
+    }
     setCopied(true)
     cancelShuffleRef.current?.()
     cancelShuffleRef.current = shuffleTo('copied!', setEmailText, 280)
@@ -90,28 +88,28 @@ export default function App() {
     <div id="top" className="relative w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)] transition-colors duration-500">
       <LetterpressFilter dusk={dusk} />
 
-      {/* FIRST VIEWPORT: Pure, Uncluttered Delhi Sketchbook Hero */}
-      <div className="flex min-h-dvh w-full flex-col justify-between">
-        <main className="og-main mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-start px-6 pt-7 sm:px-10 sm:pt-14 md:px-12 md:pt-20 lg:pt-24">
+
+      <div className="flex min-h-[min(78svh,650px)] md:min-h-[min(84svh,820px)] w-full flex-col justify-between">
+        <main className="og-main mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-start px-6 pt-7 sm:px-10 sm:pt-14 md:px-12 md:pt-20 lg:pt-20">
           <div className="flex w-full flex-col justify-between gap-7 md:flex-row md:items-start md:gap-12">
             {/* Left Personal Editorial Column */}
             <div className="flex max-w-[630px] flex-col gap-5 sm:gap-7">
-              <header className="reveal reveal-1 flex items-start justify-between gap-4">
+              <header className="reveal reveal-1 flex items-start justify-between gap-3 pr-1">
                 <div className="flex flex-col gap-2">
-                  <div className="flex flex-col gap-0.5">
-                    <h1 className="ink-press font-editorial text-[34px] font-normal leading-[40px] tracking-[-0.025em] text-[var(--ink)] sm:text-[48px] sm:leading-[54px]">
-                      Nawazish
+                  <div className="flex w-fit flex-col gap-0.5">
+                    <h1 className="byline">
+                      Nawazish Khan
                     </h1>
-                    <RedPencilSwoosh className="w-[164px] sm:w-[224px]" />
+                    <RedPencilSwoosh className="w-full" />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <div className="location flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <MiniIndiaGateIcon />
-                    <span className="font-mono-label text-[10px] font-medium tracking-[0.04em] text-[var(--muted)] sm:text-[11px]">
+                    <span className=" text-[var(--muted)]">
                       New Delhi, India
                     </span>
-                    <span className="font-mono-label text-[10.5px] text-[var(--subtle)] opacity-60">·</span>
-                    <span className="font-mono-label text-[10px] tracking-[0.04em] text-[var(--subtle)] sm:text-[11px]">
+                    <span className=" text-[var(--subtle)] opacity-60">·</span>
+                    <span className=" text-[var(--subtle)]">
                       {delhiTime} IST
                     </span>
                     <span className="font-mono-label hidden text-[11px] text-[var(--subtle)] opacity-60 sm:inline">·</span>
@@ -127,52 +125,26 @@ export default function App() {
                 </div>
               </header>
 
-              {/* Rewritten Authentic Editorial Bio */}
-              <section className="ink-press flex flex-col gap-4 pt-0.5 text-[16px] leading-[1.68] text-[var(--ink)] sm:gap-6 sm:pt-1 sm:text-[20px] sm:leading-[1.68]">
+              <section className="intro flex flex-col gap-3">
                 <p className="reveal reveal-2">
-                  I build{' '}
+                  I’m a software engineer building{' '}
                   <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-                    <GlobeDoodle />
-                    <PencilLink href="#projects" variant={0}>
-                      AI web apps
-                    </PencilLink>
+                    <GlobeDoodle /><PencilLink href="#projects">AI web apps</PencilLink>
                   </span>{' '}
-                  &amp; native{' '}
-                  <HoverPreviewLink href={LINKS.cuprim} variant={2} preview="cuprim" dusk={dusk}>
-                    macOS apps
-                  </HoverPreviewLink>{' '}
-                  — obsessing over clean interfaces and fast, reliable software.
+                  and <HoverPreviewLink href={LINKS.cuprim} variant={2} preview="cuprim" dusk={dusk}>Mac tools</HoverPreviewLink>.
                 </p>
-
                 <p className="reveal reveal-3">
-                  Lately I&apos;ve been contributing to{' '}
-                  <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-                    <SparkDoodle />
-                    <HoverPreviewLink href="#open-source" variant={1} preview="oss" dusk={dusk}>
-                      open-source
-                    </HoverPreviewLink>
-                  </span>{' '}
-                  and shipping{' '}
-                  <PencilLink href={LINKS.labexam} variant={2}>
-                    LabExam AI
-                  </PencilLink>{' '}
-                  — mostly late at night with{' '}
-                  <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-                    <KulhadChaiDoodle />
-                    <HoverPreviewLink href={LINKS.chaiTailwind} variant={0} preview="chai" dusk={dusk}>
-                      kulhad chai.
-                    </HoverPreviewLink>
-                  </span>
+                  Lately, I’ve been working on <PencilLink href={LINKS.labexam} variant={2}>LabExam AI</PencilLink> and contributing to{' '}
+                  <HoverPreviewLink href="#open-source" variant={1} preview="oss" dusk={dusk}>open source</HoverPreviewLink>, usually over kulhad chai.
                 </p>
-
-                <p className="reveal reveal-4">
-                  Say hi via{' '}
-                  <span className="inline-flex items-baseline">
+                <p className="reveal reveal-4 contacts flex flex-wrap items-center">
                     <button
                       type="button"
                       onClick={handleCopyEmail}
+                      aria-label={copied ? 'Email copied' : 'Copy email address'}
+                      aria-live="polite"
                       title={`Copy ${LINKS.email}`}
-                      className="circled-link px-[7px] font-editorial text-inherit focus:outline-none"
+                      className="circled-link"
                     >
                       <svg
                         className="pointer-events-none absolute -left-[1px] -top-[3px] h-[calc(100%+7px)] w-[calc(100%+2px)] overflow-visible"
@@ -190,91 +162,21 @@ export default function App() {
                       </svg>
                       <span className={copied ? 'text-[var(--neem)]' : ''}>{emailText}</span>
                     </button>
-                    <span>,</span>
-                  </span>{' '}
-                  browse my{' '}
-                  <span className="inline-flex items-baseline">
-                    <PencilLink href={LINKS.github} variant={1}>
-                      github
-                    </PencilLink>
-                    <span>,</span>
-                  </span>{' '}
-                  or find me on{' '}
-                  <PencilLink href={LINKS.x} variant={2}>
-                    X
-                  </PencilLink>{' '}
-                  &amp;{' '}
-                  <PencilLink href={LINKS.linkedin} variant={0}>
-                    linkedin
-                  </PencilLink>{' '}
-                  between walks at Lodhi Garden.
+                  <PencilLink href={LINKS.github} variant={1}><svg className="social-mark" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 21v-4C2 16 2 11 4 8L4 4q2 0 4 1.6Q12 4 16 5.6Q18 4 20 4l-.2 4C22 12 21 16 16 17v4M8 19c-5 2-4-3-7-3"/>
+                  </svg>GitHub</PencilLink>
+                  <PencilLink href={LINKS.linkedin}><svg className="social-mark" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3Q13 2 21 3V21L3 21ZM7 10v7M7 7h.1M11 10v7M11 13q6-7 6 0v4"/>
+                  </svg>LinkedIn</PencilLink>
+                  <PencilLink href={LINKS.x} variant={2}>X</PencilLink>
                 </p>
               </section>
 
-              {/* Mobile Compact Field Notes + Quick Jump to Projects & Resume */}
-              <aside className="reveal reveal-4 flex flex-col gap-1.5 border-t border-[var(--hairline)] pt-3 md:hidden">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-editorial text-[12px] italic text-[var(--sandstone)]">*</span>
-                    <span className="font-mono-label text-[9.5px] font-medium tracking-[0.1em] text-[var(--subtle)]">
-                      FIELD NOTES
-                    </span>
-                  </div>
-                  <a
-                    href="#projects"
-                    className="font-mono-label text-[10px] font-medium tracking-[0.04em] text-[var(--sandstone)]"
-                  >
-                    3 projects ↓
-                  </a>
-                </div>
-                <p className="font-editorial text-[12.5px] italic leading-[18px] text-[var(--muted)]">
-                  Swift &amp; TypeScript · 6 merged OSS PRs ·{' '}
-                  <a
-                    href="/resume.pdf"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[var(--sandstone)] underline decoration-[var(--sandstone)]/50 underline-offset-2"
-                  >
-                    résumé ↗
-                  </a>
-                </p>
-              </aside>
+              <div className="reveal reveal-4 md:hidden"><WorkLinks /></div>
             </div>
-
-            {/* Right Margin Stamp & Field Notes (Desktop) */}
-            <aside className="reveal reveal-5 hidden shrink-0 flex-col items-end gap-8 md:flex">
+            <aside className="hidden shrink-0 flex-col items-end gap-9 md:flex">
               <DelhiStamp dusk={dusk} onToggleDusk={toggleDusk} />
-              <div className="flex flex-col items-end gap-2.5 pr-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-editorial text-[13px] italic text-[var(--sandstone)]">*</span>
-                  <span className="font-mono-label text-[10px] font-medium tracking-[0.1em] text-[var(--subtle)]">
-                    FIELD NOTES
-                  </span>
-                </div>
-                <div className="flex flex-col items-end gap-1 font-editorial text-[13px] italic leading-[19px] text-[var(--muted)]">
-                  <span>
-                    work —{' '}
-                    <a
-                      href="#projects"
-                      className="text-[var(--sandstone)] underline decoration-[var(--sandstone)]/50 underline-offset-2 transition-colors hover:decoration-[var(--sandstone)]"
-                    >
-                      3 projects ↓
-                    </a>
-                  </span>
-                  <span>stack — Swift &amp; TypeScript</span>
-                  <span>
-                    résumé —{' '}
-                    <a
-                      href="/resume.pdf"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[var(--sandstone)] underline decoration-[var(--sandstone)]/50 underline-offset-2 transition-colors hover:decoration-[var(--sandstone)]"
-                    >
-                      view pdf ↗
-                    </a>
-                  </span>
-                </div>
-              </div>
+              <WorkLinks />
             </aside>
           </div>
         </main>
@@ -283,8 +185,25 @@ export default function App() {
         <DelhiMetroScene dusk={dusk} />
       </div>
 
-      {/* SECOND SECTION: Minimal Hairline Selected Projects & Open-Source Ledger */}
-      <ProjectsSection dusk={dusk} onToggleDusk={toggleDusk} />
+      {/* SECOND SECTION: Projects, contributions and contact */}
+      <ProjectsSection dusk={dusk} themeControl={
+        <label>Delhi light{' '}
+          <select className="theme-select" value={mode} onChange={e => setMode(e.target.value as Mode)}>
+            {modes.map(item => <option value={item} key={item}>{item === 'dusk' ? 'Night' : item[0].toUpperCase() + item.slice(1)}</option>)}
+          </select>
+        </label>
+      } />
     </div>
+  )
+}
+
+function WorkLinks() {
+  return (
+    <nav aria-label="Portfolio" className="work-links">
+      <a href="#projects">{PROJECTS.length} projects ↓</a>
+      <a href="#open-source">{MERGED_COUNT} merged PRs ↓</a>
+      <a href="#toolkit">Toolkit ↓</a>
+      <a href="/resume.pdf" target="_blank" rel="noreferrer">Résumé ↗</a>
+    </nav>
   )
 }

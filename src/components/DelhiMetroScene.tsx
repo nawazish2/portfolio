@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import rough from 'roughjs'
 import type { Drawable, Options } from 'roughjs/bin/core'
 import { playMetroChime } from '../utils/metroChime'
@@ -6,18 +6,19 @@ import { shuffleTo } from '../utils/shuffleText'
 
 interface MetroStop {
   name: string
+  hindi: string
   line: string
   color: string
   stripeBg: string
 }
 
 const METRO_STOPS: MetroStop[] = [
-  { name: 'central secretariat', line: 'yellow line', color: '#E29B1E', stripeBg: '#F7C948' },
-  { name: 'rajiv chowk', line: 'blue line', color: '#2454D8', stripeBg: '#4B7BF5' },
-  { name: 'hauz khas', line: 'magenta line', color: '#C22D74', stripeBg: '#DF5C9B' },
-  { name: 'chandni chowk', line: 'yellow line', color: '#E29B1E', stripeBg: '#F7C948' },
-  { name: 'khan market', line: 'violet line', color: '#7445B2', stripeBg: '#9B6FD6' },
-  { name: 'jor bagh', line: 'yellow line', color: '#E29B1E', stripeBg: '#F7C948' },
+  { name: 'central secretariat', hindi: 'केंद्रीय सचिवालय', line: 'yellow line', color: '#E29B1E', stripeBg: '#F7C948' },
+  { name: 'rajiv chowk', hindi: 'राजीव चौक', line: 'blue line', color: '#2454D8', stripeBg: '#4B7BF5' },
+  { name: 'hauz khas', hindi: 'हौज़ खास', line: 'magenta line', color: '#C22D74', stripeBg: '#DF5C9B' },
+  { name: 'chandni chowk', hindi: 'चाँदनी चौक', line: 'yellow line', color: '#E29B1E', stripeBg: '#F7C948' },
+  { name: 'khan market', hindi: 'खान मार्केट', line: 'violet line', color: '#7445B2', stripeBg: '#9B6FD6' },
+  { name: 'jor bagh', hindi: 'जोर बाग', line: 'yellow line', color: '#E29B1E', stripeBg: '#F7C948' },
 ]
 
 interface RenderedPath {
@@ -40,7 +41,7 @@ function toPaths(drawable: Drawable, opacity = 1): RenderedPath[] {
   }))
 }
 
-function RoughGroup({ items }: { items: RenderedPath[] }) {
+const RoughGroup = memo(function RoughGroup({ items }: { items: RenderedPath[] }) {
   return (
     <>
       {items.map((p, idx) => (
@@ -57,7 +58,7 @@ function RoughGroup({ items }: { items: RenderedPath[] }) {
       ))}
     </>
   )
-}
+})
 
 function addSoftTree(
   out: RenderedPath[],
@@ -138,14 +139,9 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
   const [doorsOpen, setDoorsOpen] = useState(false)
   const [sparkKey, setSparkKey] = useState(0)
 
-  const trainGroupRef = useRef<SVGGElement | null>(null)
-  const mobileTrainRef = useRef<SVGGElement | null>(null)
-  const bgLayerRef = useRef<SVGGElement | null>(null)
-  const midLayerRef = useRef<SVGGElement | null>(null)
-  const fgLayerRef = useRef<SVGGElement | null>(null)
-  const waveLayerRef = useRef<SVGGElement | null>(null)
-  const birdsRef = useRef<SVGGElement | null>(null)
-  const petalRefs = useRef<(SVGGElement | null)[]>([])
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const trainRef = useRef<HTMLDivElement>(null)
 
   // Physics state refs
   const phaseRef = useRef<TrainPhase>('approaching')
@@ -153,25 +149,22 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
   const velocityRef = useRef(135)
   const boardTimerRef = useRef(0)
   const expressBoostRef = useRef(0)
-  const targetMouseRef = useRef(0)
-  const smoothMouseRef = useRef(0)
-  const cancelShuffleRef = useRef<(() => void) | null>(null)
 
   const currentStop = METRO_STOPS[stopIdx]
 
-  const advanceStationName = useCallback(() => {
-    setStopIdx((prev) => {
-      const next = (prev + 1) % METRO_STOPS.length
-      cancelShuffleRef.current?.()
-      cancelShuffleRef.current = shuffleTo(METRO_STOPS[next].name, setStationLabel, 340)
-      return next
-    })
-  }, [])
+  // Keep the label animation out of React state updaters (Strict Mode replays them).
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStationLabel(currentStop.name)
+      return
+    }
+    return shuffleTo(currentStop.name, setStationLabel, 340)
+  }, [currentStop.name])
 
   const triggerExpressDispatch = useCallback(() => {
     playMetroChime()
     setSparkKey((k) => k + 1)
-    advanceStationName()
+    setStopIdx(i => (i + 1) % METRO_STOPS.length)
 
     // If currently boarding, close doors and launch immediately!
     if (phaseRef.current === 'boarding') {
@@ -184,14 +177,14 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
       expressBoostRef.current = 230
       setPhaseLabel('express')
     }
-  }, [advanceStationName])
+  }, [])
 
   // Keyboard Space listener
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space' && !e.repeat) {
         const tag = (e.target as HTMLElement | null)?.tagName
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return
+        if (tag !== 'BODY' && e.target !== sceneRef.current) return
         e.preventDefault()
         triggerExpressDispatch()
       }
@@ -200,43 +193,49 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [triggerExpressDispatch])
 
-  // Subtle horizontal mouse parallax tracker
-  useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => {
-      const norm = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2
-      targetMouseRef.current = norm
-    }
-    window.addEventListener('mousemove', onMouseMove, { passive: true })
-    return () => window.removeEventListener('mousemove', onMouseMove)
-  }, [])
-
-  // 60fps Station Stop/Go Physics + Parallax + Drifting Waves/Birds/Petals
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      if (trainGroupRef.current) {
-        trainGroupRef.current.setAttribute('transform', 'translate(148, 0)')
-      }
-      return
-    }
-
-    let raf = 0
-    let last = performance.now()
+  // Move one small composited train over the static SVG. Match the scene's
+  // xMidYMax meet (phone) / slice (desktop) mapping only when it resizes.
+  useLayoutEffect(() => {
+    const scene = sceneRef.current!
+    const track = trackRef.current!
+    const train = trainRef.current!
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const LOOP_START = -475
     const STATION_STOP_X = 148
     const LOOP_END = 915
+    let raf = 0
+    let last = 0
+    let visible = false
+    let mobile = false
+    let scale = 1
+    let previous = ''
 
-    const animate = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000)
+    function paint(bounce = 0, tilt = 0) {
+      const x = motion.matches ? STATION_STOP_X : trainXRef.current
+      const left = mobile ? (x - STATION_STOP_X) * .36 + 18 - 260 * .68 : x - 50
+      const transform = `translate3d(${left * scale}px,${bounce * scale}px,0) rotate(${tilt}deg)`
+      if (transform !== previous) train.style.transform = previous = transform
+    }
+
+    function layout() {
+      const { width, height } = scene.getBoundingClientRect()
+      mobile = window.matchMedia('(max-width: 39.999rem)').matches
+      const w = mobile ? 420 : 1440
+      const h = mobile ? 225 : 410
+      scale = (mobile ? Math.min : Math.max)(width / w, height / h)
+      const coachScale = mobile ? .68 : 1
+      // The train SVG starts at (-50,205), with its wheels on y=295.
+      track.style.left = (width - w * scale) / 2 + 'px'
+      track.style.bottom = (h - (mobile ? 160 : 295) - 20 * coachScale) * scale + 'px'
+      track.style.width = (mobile ? 234 : 840) * scale + 'px'
+      track.style.height = 110 * coachScale * scale + 'px'
+      train.style.width = 580 * coachScale * scale + 'px'
+      paint()
+    }
+
+    function animate(now: number) {
+      const dt = Math.min(.05, Math.max(0, now - last) / 1000)
       last = now
-
-      // Smoothly damp mouse parallax
-      smoothMouseRef.current += (targetMouseRef.current - smoothMouseRef.current) * Math.min(1, dt * 4.5)
-      const mx = smoothMouseRef.current
-      if (bgLayerRef.current) bgLayerRef.current.setAttribute('transform', `translate(${(mx * -4).toFixed(2)}, 0)`)
-      if (midLayerRef.current) midLayerRef.current.setAttribute('transform', `translate(${(mx * -8).toFixed(2)}, 0)`)
-      if (fgLayerRef.current) fgLayerRef.current.setAttribute('transform', `translate(${(mx * -12).toFixed(2)}, 0)`)
-
       // Decay express boost
       expressBoostRef.current *= Math.pow(0.2, dt)
       if (expressBoostRef.current < 1) expressBoostRef.current = 0
@@ -270,8 +269,9 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
           }
         }
       } else if (phaseRef.current === 'boarding') {
+        const before = boardTimerRef.current
         boardTimerRef.current += dt
-        if (boardTimerRef.current >= 2.2) {
+        if (before < 2.2 && boardTimerRef.current >= 2.2) {
           setDoorsOpen(false)
         }
         if (boardTimerRef.current >= 2.65) {
@@ -298,49 +298,38 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
 
       const speedFactor = Math.min(1, velocityRef.current / 180)
       const bounce = Math.sin(now * 0.013) * 0.55 * speedFactor
-      if (trainGroupRef.current) {
-        trainGroupRef.current.setAttribute(
-          'transform',
-          `translate(${trainXRef.current.toFixed(2)}, ${bounce.toFixed(2)}) rotate(${tiltDeg.toFixed(2)}, 220, 298)`,
-        )
-      }
-      if (mobileTrainRef.current) {
-        // Map desktop loop (-475..915, station at 148) cleanly to mobile viewBox (-210..270, station at 18)
-        const mobileX = ((trainXRef.current - 148) * 0.36) + 18
-        mobileTrainRef.current.setAttribute(
-          'transform',
-          `translate(${mobileX.toFixed(2)}, ${(bounce * 0.7).toFixed(2)})`,
-        )
-      }
-
-      // Gently shimmering Yamuna waves
-      if (waveLayerRef.current) {
-        const wx = Math.sin(now * 0.00085) * 14
-        waveLayerRef.current.setAttribute('transform', `translate(${wx.toFixed(2)}, 0)`)
-      }
-
-      // Slow-gliding birds across the upper sky
-      if (birdsRef.current) {
-        const bx = ((now * 0.014) % 1620) - 180
-        const by = Math.sin(now * 0.0018) * 4.5
-        birdsRef.current.setAttribute('transform', `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`)
-      }
-
-      // Drifting marigold petals
-      petalRefs.current.forEach((el, i) => {
-        if (!el) return
-        const t = now * 0.00055 + i * 1.7
-        const dx = Math.sin(t) * 14
-        const dy = Math.cos(t * 0.85) * 7
-        const rot = Math.sin(t * 1.1) * 18
-        el.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) rotate(${rot.toFixed(1)})`)
-      })
-
+      paint(bounce, tiltDeg)
       raf = requestAnimationFrame(animate)
     }
 
-    raf = requestAnimationFrame(animate)
-    return () => cancelAnimationFrame(raf)
+    function sync() {
+      cancelAnimationFrame(raf)
+      const running = visible && !document.hidden && !motion.matches
+      scene.dataset.running = String(running)
+      paint()
+      if (running) {
+        last = performance.now()
+        raf = requestAnimationFrame(animate)
+      }
+    }
+
+    layout()
+    const size = new ResizeObserver(layout)
+    size.observe(scene)
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    visibility.observe(scene)
+    motion.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      cancelAnimationFrame(raf)
+      size.disconnect()
+      visibility.disconnect()
+      motion.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
   }, [])
 
   // Theme-aware architectural palette
@@ -685,7 +674,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
 
     const petalConfigs = [
       { cx: 340, cy: 138, color: ochre },
-      { cx: 586, cy: 168, color: sand },
+      { cx: 586, cy: 94, color: sand },
       { cx: 812, cy: 118, color: ochre },
       { cx: 962, cy: 146, color: sand },
       { cx: 1296, cy: 162, color: ochre },
@@ -887,6 +876,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
 
   return (
     <div
+      ref={sceneRef}
       onClick={triggerExpressDispatch}
       role="button"
       tabIndex={0}
@@ -894,16 +884,17 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
         if (e.key === 'Enter') triggerExpressDispatch()
       }}
       aria-label="Delhi Metro animated scene — press Space or click to dispatch express train"
-      className="relative w-full shrink-0 cursor-pointer select-none overflow-hidden focus:outline-none"
+      className="metro-scene relative w-full shrink-0 cursor-pointer select-none overflow-hidden focus:outline-none"
     >
       {/* Interactive Station Margin Annotation */}
-      <div className="pointer-events-none absolute left-[24px] bottom-[56%] z-10 flex flex-col items-start gap-[2px] sm:left-[26%] sm:bottom-[48%]">
+      <div className="station-name pointer-events-none absolute left-[24px] bottom-[56%] z-10 flex flex-col items-start gap-[2px] sm:left-[26%] sm:bottom-[48%]">
+        <span lang="hi" className="ml-3.5 mb-0.5 text-[12px] leading-none text-[var(--muted)]">{currentStop.hindi}</span>
         <div className="flex items-center gap-[7px]">
           <span
             className={`h-[7px] w-[7px] rounded-full transition-all duration-300 ${doorsOpen ? 'scale-125' : ''}`}
             style={{ backgroundColor: currentStop.color }}
           />
-          <span className="font-editorial text-[12px] italic leading-[17px] text-[var(--sandstone)] sm:text-[13.5px]">
+          <span className="font-editorial text-[14px] italic leading-[19px] text-[var(--sandstone)]">
             {statusVerb} {stationLabel}
           </span>
         </div>
@@ -912,7 +903,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             <path d="M6 2 Q10 18 32 22" stroke="var(--sandstone)" strokeWidth="1.3" strokeLinecap="round" />
             <path d="M26 17 L33 22 L26 26" stroke="var(--sandstone)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="font-mono-label pt-[2px] text-[8.5px] tracking-[0.04em] text-[var(--subtle)] sm:text-[9.5px]">
+          <span className="font-mono-label pt-[2px] text-[11px] text-[var(--muted)]">
             <span className="hidden sm:inline">space · express stop</span>
             <span className="sm:hidden">tap · express stop</span>
           </span>
@@ -926,12 +917,6 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
         className="block h-[220px] w-full sm:hidden"
         fill="none"
       >
-        <defs>
-          <clipPath id="mobile-metro-clip">
-            <rect x="0" y="95" width="234" height="110" />
-          </clipPath>
-        </defs>
-
         {/* Soft watercolor blush behind India Gate */}
         <ellipse cx="334" cy="145" rx="68" ry="48" fill={palette.sand} opacity={dusk ? 0.14 : 0.08} filter="url(#watercolor-blur)" />
 
@@ -952,7 +937,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             x="1126"
             y="119"
             textAnchor="middle"
-            fontFamily="Besley, Georgia, serif"
+            fontFamily="var(--font-serif)"
             fontSize="12"
             letterSpacing="4.5"
             fill={palette.rust}
@@ -993,29 +978,6 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
           <path d="M0 198 H420" stroke={palette.ink} strokeWidth="1.15" opacity="0.78" />
         </g>
 
-        {/* Mobile Gliding Lead Yellow Line Metro Coach */}
-        <g clipPath="url(#mobile-metro-clip)">
-          <g ref={mobileTrainRef} transform="translate(18, 0)">
-            <g transform="translate(0, 160) scale(0.68) translate(-210, -295)">
-              {dusk && (
-                <polygon points="434,282 515,270 515,294 434,288" fill="url(#headlight-cone)" />
-              )}
-              <RoughGroup items={trainPaths} />
-              {sparkKey > 0 && (
-                <g key={`m-${sparkKey}`} className="animate-spark">
-                  <path
-                    d="M336 232 L330 219 M336 232 L344 220 M336 232 L322 229 M336 232 L350 230"
-                    stroke="#F2B441"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="336" cy="232" r="4" fill="#FFF4C2" />
-                </g>
-              )}
-            </g>
-          </g>
-        </g>
-
         {/* Two warm Lutyens Trees masking the viaduct transition */}
         <g transform="translate(238, 198) scale(0.55) translate(-858, -368)">
           <RoughGroup items={treesPaths} />
@@ -1038,13 +1000,10 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
       <svg
         viewBox="0 0 1440 410"
         preserveAspectRatio="xMidYMax slice"
-        className="og-scene-svg hidden h-[325px] w-full sm:block md:h-[375px] lg:h-[400px]"
+        className="og-scene-svg hidden h-[34vw] w-full sm:block lg:h-[clamp(340px,29vw,520px)]"
         fill="none"
       >
         <defs>
-          <clipPath id="metro-viaduct-clip">
-            <rect x="-20" y="170" width="880" height="190" />
-          </clipPath>
           <filter id="watercolor-blur" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="24" />
           </filter>
@@ -1052,14 +1011,10 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             <stop offset="0%" stopColor="#F2B441" stopOpacity="0.48" />
             <stop offset="100%" stopColor="#F2B441" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="headlight-cone" x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stopColor="#FFF0B8" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#FFF0B8" stopOpacity="0" />
-          </linearGradient>
         </defs>
 
         {/* LAYER 1: BACKGROUND (Soft Watercolor Washes, Dusk Sky, Gliding Birds, India Gate) */}
-        <g ref={bgLayerRef}>
+        <g>
           {/* Whisper-soft hand-painted watercolor washes */}
           <g filter="url(#watercolor-blur)" opacity={dusk ? 0.12 : 0.085}>
             <ellipse cx="1126" cy="245" rx="170" ry="115" fill={palette.sand} />
@@ -1089,7 +1044,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
           )}
 
           {/* Slow-gliding sketched birds across upper sky */}
-          <g ref={birdsRef} opacity={dusk ? 0.45 : 0.55}>
+          <g className="metro-birds" opacity={dusk ? 0.45 : 0.55}>
             <path d="M0 54 Q6 48 12 54 Q18 48 24 54" stroke={palette.ink} strokeWidth="1.2" strokeLinecap="round" />
             <path d="M32 40 Q37 35 42 40 Q47 35 52 40" stroke={palette.ink} strokeWidth="1.05" strokeLinecap="round" />
             <path d="M68 62 Q73 57 78 62 Q83 57 88 62" stroke={palette.ink} strokeWidth="1.0" strokeLinecap="round" />
@@ -1101,7 +1056,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             x="1126"
             y="119"
             textAnchor="middle"
-            fontFamily="Besley, Georgia, serif"
+            fontFamily="var(--font-serif)"
             fontSize="10"
             letterSpacing="4.8"
             fill={palette.rust}
@@ -1121,43 +1076,20 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
         </g>
 
         {/* LAYER 2: MIDGROUND (Heritage Station Canopy & Commuters) */}
-        <g ref={midLayerRef}>
+        <g>
           <RoughGroup items={stationPaths} />
         </g>
 
         {/* LAYER 3: FOREGROUND (Arched Heritage Viaduct, Gliding Metro, Lutyens Trees, Yamuna Ripples) */}
-        <g ref={fgLayerRef}>
+        <g>
           {/* Arched Heritage Viaduct & OHE Wire */}
           <RoughGroup items={viaductPaths} />
-
-          {/* 60fps Animated Delhi Metro (Arrive -> Open Doors -> Depart!) */}
-          <g clipPath="url(#metro-viaduct-clip)">
-            <g ref={trainGroupRef} transform="translate(148, 0)">
-              {dusk && (
-                <polygon points="434,282 522,268 522,296 434,288" fill="url(#headlight-cone)" />
-              )}
-              <RoughGroup items={trainPaths} />
-
-              {/* Express Pantograph Electric Spark */}
-              {sparkKey > 0 && (
-                <g key={sparkKey} className="animate-spark">
-                  <path
-                    d="M336 232 L330 219 M336 232 L344 220 M336 232 L322 229 M336 232 L350 230 M336 232 L336 217"
-                    stroke="#F2B441"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="336" cy="232" r="4" fill="#FFF4C2" />
-                </g>
-              )}
-            </g>
-          </g>
 
           {/* Lush Lutyens Trees masking the viaduct transition */}
           <RoughGroup items={treesPaths} />
 
           {/* Shimmering Yamuna Blue Water Ripples */}
-          <g ref={waveLayerRef}>
+          <g>
             <RoughGroup items={wavePaths} />
           </g>
         </g>
@@ -1166,9 +1098,8 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
         {petals.map((p, i) => (
           <g
             key={i}
-            ref={(el) => {
-              petalRefs.current[i] = el
-            }}
+            className="metro-petal"
+            style={{ animationDelay: `-${i * 1.7}s` }}
           >
             <ellipse
               cx={p.cx}
@@ -1183,6 +1114,31 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
           </g>
         ))}
       </svg>
+
+      <div ref={trackRef} className="absolute overflow-hidden pointer-events-none" aria-hidden="true">
+        <div ref={trainRef} className="metro-train h-full">
+          <svg viewBox="-50 205 580 110" width="100%" height="100%" fill="none">
+            {dusk && (
+              <>
+                <defs>
+                  <linearGradient id="headlight-cone">
+                    <stop stopColor="#F2B441" stopOpacity=".45" />
+                    <stop offset="1" stopColor="#F2B441" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon points="434,282 522,268 522,296 434,288" fill="url(#headlight-cone)" />
+              </>
+            )}
+            <RoughGroup items={trainPaths} />
+            {sparkKey > 0 && (
+              <g key={sparkKey} className="animate-spark">
+                <path d="M336 232 L330 219 M336 232 L344 220 M336 232 L322 229 M336 232 L350 230 M336 232 L336 217" stroke="#F2B441" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="336" cy="232" r="4" fill="#FFF4C2" />
+              </g>
+            )}
+          </svg>
+        </div>
+      </div>
     </div>
   )
 }

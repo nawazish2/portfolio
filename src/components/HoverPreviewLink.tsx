@@ -82,7 +82,7 @@ export function HoverPreviewLink({
             {/* Mini Sketch Visual */}
             {preview === 'cuprim' && (
               <span className="flex flex-col gap-1.5 rounded-[4px] border border-dashed border-[#C64B28]/40 px-2 py-1.5">
-                <span className="flex items-center justify-between font-mono-label text-[9px] text-[var(--muted)]">
+                <span className="flex items-center justify-between font-mono-label text-[10px] text-[var(--muted)]">
                   <span>⌘ Cuprim</span>
                   <span className="text-[#C64B28]">84%</span>
                 </span>
@@ -99,11 +99,11 @@ export function HoverPreviewLink({
                 <span className="h-4 w-4 rounded-full bg-[#C64B28]" />
                 <span className="h-4 w-4 rounded-full bg-[#E29B1E]" />
                 <span className="h-4 w-4 rounded-full bg-[#3F6E52]" />
-                <span className="ml-auto font-mono-label text-[9px] text-[var(--muted)]">v1.0</span>
+                <span className="ml-auto font-mono-label text-[10px] text-[var(--muted)]">v1.0</span>
               </span>
             )}
             {preview === 'oss' && (
-              <span className="flex items-center justify-between rounded-[4px] border border-dashed border-[#3F6E52]/45 px-2 py-1.5 font-mono-label text-[9px]">
+              <span className="flex items-center justify-between rounded-[4px] border border-dashed border-[#3F6E52]/45 px-2 py-1.5 font-mono-label text-[10px]">
                 <span className="text-[#3F6E52]">● merged</span>
                 <span className="text-[var(--muted)]">github.com/nawazish2</span>
               </span>
@@ -111,17 +111,17 @@ export function HoverPreviewLink({
 
             <span className="flex flex-col gap-0.5">
               <span className="flex items-center justify-between">
-                <span className="font-editorial text-[13px] font-medium leading-tight text-[var(--ink)]">
+                <span className="font-editorial text-[15px] font-medium leading-tight text-[var(--ink)]">
                   {meta.title}
                 </span>
                 <span
-                  className="font-mono-label text-[8.5px] font-medium tracking-[0.04em]"
+                  className="font-mono-label text-[11px] font-medium tracking-[0.04em]"
                   style={{ color: meta.accent }}
                 >
                   {meta.tag}
                 </span>
               </span>
-              <span className="font-editorial text-[11px] italic leading-snug text-[var(--muted)]">
+              <span className="font-editorial text-[13px] italic leading-snug text-[var(--muted)]">
                 {meta.subtitle}
               </span>
             </span>
