@@ -894,7 +894,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             className={`h-[7px] w-[7px] rounded-full transition-all duration-300 ${doorsOpen ? 'scale-125' : ''}`}
             style={{ backgroundColor: currentStop.color }}
           />
-          <span className="font-editorial text-[12px] italic leading-[17px] text-[var(--sandstone)] sm:text-[13.5px]">
+          <span className="font-editorial text-[14px] italic leading-[19px] text-[var(--sandstone)]">
             {statusVerb} {stationLabel}
           </span>
         </div>
@@ -903,7 +903,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             <path d="M6 2 Q10 18 32 22" stroke="var(--sandstone)" strokeWidth="1.3" strokeLinecap="round" />
             <path d="M26 17 L33 22 L26 26" stroke="var(--sandstone)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="font-mono-label pt-[2px] text-[8.5px] tracking-[0.04em] text-[var(--subtle)] sm:text-[9.5px]">
+          <span className="font-mono-label pt-[2px] text-[11px] text-[var(--muted)]">
             <span className="hidden sm:inline">space · express stop</span>
             <span className="sm:hidden">tap · express stop</span>
           </span>
@@ -937,7 +937,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             x="1126"
             y="119"
             textAnchor="middle"
-            fontFamily="Besley, Georgia, serif"
+            fontFamily="var(--font-serif)"
             fontSize="12"
             letterSpacing="4.5"
             fill={palette.rust}
@@ -1056,7 +1056,7 @@ export function DelhiMetroScene({ dusk = false }: { dusk?: boolean }) {
             x="1126"
             y="119"
             textAnchor="middle"
-            fontFamily="Besley, Georgia, serif"
+            fontFamily="var(--font-serif)"
             fontSize="10"
             letterSpacing="4.8"
             fill={palette.rust}

@@ -20,7 +20,7 @@ export function Desk() {
       <h2 className="section-heading">Toolkit</h2>
       <dl>{tools.map(([name, stack, path]) => <div key={name}>
         <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>{name}</dt>
-        <dd>{stack}</dd>
+        <dd>{stack.split(' · ').map(item => <span key={item}>{item}</span>)}</dd>
       </div>)}</dl>
     </section>
     <section id="writing">
@@ -36,21 +36,40 @@ const actions = { 'labexam-ai': 'Try a viva', cuprim: 'Check limits', parkit: 'P
 export function Preview({project, dusk}: {project: ProjectItem; dusk: boolean}) {
   const [active, setActive] = useState(false)
   const slug = project.slug
-  return <button type="button" className="preview" data-demo={slug} aria-expanded={active}
-    aria-label={project.title + (active ? ' — reset preview' : ' — ' + actions[slug])}
-    onClick={() => setActive(!active)}>
-    <SpecimenPlateSketch slug={slug} dusk={dusk} />
-    {active && slug === 'labexam-ai' && <span className="sample">
-      <code>return sorted(nums)[0]</code>
-      <span>What happens if the list is empty?</span>
-    </span>}
-    {active && slug === 'cuprim' && <span className="sample quotas">
-      <small>Cuprim · Sample usage</small>
-      {['Claude', 'Codex', 'Cursor', 'Grok'].map((name, i) => {
-        const used = [72, 48, 85, 26][i]
-        return <span key={name}>{name}<meter value={used} max={100}/>{used}%</span>
-      })}
-    </span>}
-    <span className="action">{active ? (slug === 'parkit' ? 'A4 reserved · Reset ↺' : 'Close preview ×') : actions[slug] + ' →'}</span>
-  </button>
+  const [revealed, setRevealed] = useState(false)
+  const close = () => {
+    setActive(false)
+    setRevealed(false)
+  }
+  const action = active ? (slug === 'parkit' ? 'A4 reserved · Reset ↺' : 'Close preview ×') : actions[slug] + ' →'
+  return (
+    <div className="miniature" onKeyDown={event => {
+      if (active && event.key === 'Escape') {
+        event.currentTarget.querySelector('button')?.focus()
+        close()
+      }
+    }}>
+      <button type="button" className="preview" data-demo={slug} aria-expanded={active}
+        aria-label={project.title + ' — ' + action}
+        onClick={() => active ? close() : setActive(true)}>
+        <SpecimenPlateSketch slug={slug} dusk={dusk} />
+        <span className="action">{action}</span>
+      </button>
+      {active && slug === 'labexam-ai' && <div className="sample">
+        <code>return sorted(nums)[0]</code>
+        <span aria-live="polite">{revealed ? 'IndexError. An empty list has no first item.' : 'What if the list is empty?'}</span>
+        <button type="button" onClick={() => setRevealed(!revealed)}>{revealed ? 'See question' : 'Show answer'}</button>
+      </div>}
+      {active && slug === 'cuprim' && <div className="sample quotas">
+        <button type="button" onClick={() => setRevealed(!revealed)}>
+          Sample · {revealed ? 'Remaining' : 'Used'} ⇄
+        </button>
+        {['Claude', 'Codex', 'Cursor', 'Grok'].map((name, i) => {
+          const used = [72, 48, 85, 26][i]
+          const value = revealed ? 100 - used : used
+          return <span key={name}>{name}<meter aria-label={name} value={value} max={100}/>{value}%</span>
+        })}
+      </div>}
+    </div>
+  )
 }

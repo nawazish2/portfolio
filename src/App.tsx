@@ -97,19 +97,19 @@ export default function App() {
               <header className="reveal reveal-1 flex items-start justify-between gap-3 pr-1">
                 <div className="flex flex-col gap-2">
                   <div className="flex w-fit flex-col gap-0.5">
-                    <h1 className="ink-press font-editorial whitespace-nowrap text-[clamp(22px,7.8vw,40px)] font-normal leading-tight tracking-[-0.025em] text-[var(--ink)] sm:text-[48px] sm:leading-[54px]">
+                    <h1 className="byline">
                       Nawazish Khan
                     </h1>
                     <RedPencilSwoosh className="w-full" />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <div className="location flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <MiniIndiaGateIcon />
-                    <span className="font-mono-label text-[10px] font-medium tracking-[0.04em] text-[var(--muted)] sm:text-[11px]">
+                    <span className=" text-[var(--muted)]">
                       New Delhi, India
                     </span>
-                    <span className="font-mono-label text-[10.5px] text-[var(--subtle)] opacity-60">·</span>
-                    <span className="font-mono-label text-[10px] tracking-[0.04em] text-[var(--subtle)] sm:text-[11px]">
+                    <span className=" text-[var(--subtle)] opacity-60">·</span>
+                    <span className=" text-[var(--subtle)]">
                       {delhiTime} IST
                     </span>
                     <span className="font-mono-label hidden text-[11px] text-[var(--subtle)] opacity-60 sm:inline">·</span>
@@ -125,7 +125,7 @@ export default function App() {
                 </div>
               </header>
 
-              <section className="flex flex-col gap-3 text-[16px] leading-[1.7] sm:text-[19px]">
+              <section className="intro flex flex-col gap-3">
                 <p className="reveal reveal-2">
                   I’m a software engineer building{' '}
                   <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
@@ -137,14 +137,14 @@ export default function App() {
                   Lately, I’ve been working on <PencilLink href={LINKS.labexam} variant={2}>LabExam AI</PencilLink> and contributing to{' '}
                   <HoverPreviewLink href="#open-source" variant={1} preview="oss" dusk={dusk}>open source</HoverPreviewLink>, usually over kulhad chai.
                 </p>
-                <p className="reveal reveal-4 flex flex-wrap items-center gap-5 text-[15px] sm:text-[17px]">
+                <p className="reveal reveal-4 contacts flex flex-wrap items-center">
                     <button
                       type="button"
                       onClick={handleCopyEmail}
                       aria-label={copied ? 'Email copied' : 'Copy email address'}
                       aria-live="polite"
                       title={`Copy ${LINKS.email}`}
-                      className="circled-link px-[7px] font-editorial text-inherit"
+                      className="circled-link"
                     >
                       <svg
                         className="pointer-events-none absolute -left-[1px] -top-[3px] h-[calc(100%+7px)] w-[calc(100%+2px)] overflow-visible"
@@ -162,8 +162,12 @@ export default function App() {
                       </svg>
                       <span className={copied ? 'text-[var(--neem)]' : ''}>{emailText}</span>
                     </button>
-                  <PencilLink href={LINKS.github} variant={1}>GitHub</PencilLink>
-                  <PencilLink href={LINKS.linkedin}>LinkedIn</PencilLink>
+                  <PencilLink href={LINKS.github} variant={1}><svg className="social-mark" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 21v-4C2 16 2 11 4 8L4 4q2 0 4 1.6Q12 4 16 5.6Q18 4 20 4l-.2 4C22 12 21 16 16 17v4M8 19c-5 2-4-3-7-3"/>
+                  </svg>GitHub</PencilLink>
+                  <PencilLink href={LINKS.linkedin}><svg className="social-mark" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3Q13 2 21 3V21L3 21ZM7 10v7M7 7h.1M11 10v7M11 13q6-7 6 0v4"/>
+                  </svg>LinkedIn</PencilLink>
                   <PencilLink href={LINKS.x} variant={2}>X</PencilLink>
                 </p>
               </section>

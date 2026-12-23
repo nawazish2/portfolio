@@ -37,7 +37,7 @@ export function SpecimenPlateSketch({ slug, dusk }: SpecimenPlateSketchProps) {
       t.setAttribute('x', String(x))
       t.setAttribute('y', String(y))
       t.setAttribute('fill', fill)
-      t.setAttribute('font-family', '"IBM Plex Mono", monospace')
+      t.setAttribute('font-family', 'var(--font-mono)')
       t.setAttribute('font-size', String(size))
       t.setAttribute('letter-spacing', letterSpacing)
       t.textContent = content

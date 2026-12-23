@@ -44,7 +44,7 @@ export function ProjectsSection({ dusk, themeControl }: { dusk: boolean; themeCo
               {/* Title + Links + Concise Editorial Description */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                  <h3 className="ink-press font-editorial text-[24px] font-normal leading-snug text-[var(--ink)] sm:text-[25px]">
+                  <h3 className="project-name">
                     {project.title}
                   </h3>
                   <div className="project-links flex shrink-0 items-center gap-3 font-mono-label text-[12px]">
@@ -52,7 +52,7 @@ export function ProjectsSection({ dusk, themeControl }: { dusk: boolean; themeCo
                       <>
                         <PencilLink href={project.live} variant={(idx % 3) as 0 | 1 | 2}>
                           <span className="text-[var(--sandstone)]">
-                            {project.liveLabel ?? 'live ↗'}
+                            {project.liveLabel ?? 'Live ↗'}
                           </span>
                         </PencilLink>
                         <a
@@ -61,18 +61,18 @@ export function ProjectsSection({ dusk, themeControl }: { dusk: boolean; themeCo
                           rel="noreferrer"
                           className="text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
                         >
-                          code ↗
+                          Code ↗
                         </a>
                       </>
                     ) : (
                       <PencilLink href={project.github} variant={(idx % 3) as 0 | 1 | 2}>
-                        <span className="text-[var(--sandstone)]">code ↗</span>
+                        <span className="text-[var(--sandstone)]">Code ↗</span>
                       </PencilLink>
                     )}
                   </div>
                 </div>
 
-                <p className="font-editorial text-[15px] leading-[1.7] text-[var(--muted)]">
+                <p className="description">
                   {project.oneLiner}
                 </p>
               </div>
@@ -84,7 +84,7 @@ export function ProjectsSection({ dusk, themeControl }: { dusk: boolean; themeCo
       <section id="open-source" className="mt-16 scroll-mt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6">
           <h2 className="section-heading">Open source</h2>
-          <a className="font-mono-label text-[12px] text-[var(--neem)] hover:underline" href={LINKS.github}>
+          <a className="font-mono-label text-[12px] text-[var(--neem)] py-2 hover:underline" href={LINKS.github}>
             {MERGED_COUNT} merged PRs across {OSS_GROUPS.length} repos ↗
           </a>
         </div>
@@ -106,7 +106,7 @@ export function ProjectsSection({ dusk, themeControl }: { dusk: boolean; themeCo
                   ))}
                 </div>
               </div>
-              <p className="mt-1 text-[15px] leading-relaxed text-[var(--muted)]">{group.summary}</p>
+              <p className="description">{group.summary}</p>
             </article>
           ))}
         </div>
@@ -134,7 +134,7 @@ export function ProjectsSection({ dusk, themeControl }: { dusk: boolean; themeCo
           </div>
         </div>
         <SketchDivider />
-        <div className="flex flex-col items-start justify-between gap-2.5 pt-2.5 font-mono-label text-[10px] tracking-[0.04em] text-[var(--subtle)] sm:flex-row sm:items-center sm:text-[10.5px]">
+        <div className="flex flex-col items-start justify-between gap-2.5 pt-2.5 font-mono-label text-[12px] text-[var(--muted)] sm:flex-row sm:items-center">
           <span>Sketched in New Delhi · NK</span>
           <div className="flex items-center gap-5">
             {themeControl}

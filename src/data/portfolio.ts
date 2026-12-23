@@ -40,7 +40,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Cuprim',
     oneLiner: 'Four AI usage limits, one Mac menu bar. Everything stays on your Mac.',
     live: 'https://github.com/nawazish2/cuprim/releases/latest',
-    liveLabel: 'release ↗',
+    liveLabel: 'Release ↗',
     github: 'https://github.com/nawazish2/cuprim',
   },
   {
@@ -48,7 +48,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'ParkIt',
     oneLiner: 'Find, reserve and pay for an open parking spot on a live map.',
     live: 'https://parkit-kappa.vercel.app/',
-    liveLabel: 'live ↗',
+    liveLabel: 'Live ↗',
     github: 'https://github.com/nawazish2/parkit',
   },
 ]

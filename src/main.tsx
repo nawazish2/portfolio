@@ -4,6 +4,7 @@ import '@fontsource-variable/besley'
 import '@fontsource-variable/besley/wght-italic.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
+import '@fontsource/noto-serif-devanagari/devanagari-400.css'
 import './index.css'
 import App from './App.tsx'
 
