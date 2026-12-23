@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 export function RedPencilSwoosh({ className = 'w-[172px] sm:w-[224px]' }: { className?: string }) {
   return (
-    <svg className={className} height="10" viewBox="0 0 224 10" fill="none" aria-hidden="true">
+    <svg className={className} preserveAspectRatio="none" height="10" viewBox="0 0 224 10" fill="none" aria-hidden="true">
       <path
         className="animate-swoosh"
         d="M2 7.5 Q56 2 118 5.5 T222 3.5"
